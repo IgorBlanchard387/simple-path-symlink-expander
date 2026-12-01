@@ -26,3 +26,10 @@ The trade-off is that the result is not guaranteed to be canonical. Two paths th
 Relative symlink targets are resolved against the directory containing the symlink, not against the current working directory. This matches what the kernel does when following a link, and it means the same path string can expand differently depending on where the link lives. Relative input paths are made absolute against `process.cwd()` before expansion, so the result is always absolute.
 
 Symlink cycles are detected by depth: expansion stops with an error once `maxDepth` is exceeded. The default is high enough for realistic trees but low enough to fail fast on a loop.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
